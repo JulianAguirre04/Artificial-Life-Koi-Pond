@@ -11,6 +11,7 @@ export class World{
     tick = 0;
     nextId = 1;
     foodTimer = 0;
+    births: Fish[] = [];
 
 
     constructor(seed: number) {
@@ -30,6 +31,8 @@ export class World{
         this.tick++;
         this.food = this.food.filter(p => !p.eaten);
         this.fish = this.fish.filter(f => !f.dead);
+        this.fish.push(...this.births);
+        this.births = [];
     }
 
     private updateFish(f: Fish, dt: number) {
@@ -102,6 +105,11 @@ export class World{
             console.log(`Fish ${f.id} died: ${f.deathCause}`)
         }
 
+        // Breeding Cooldown
+        if (f.breedCooldown > 0) {
+            f.breedCooldown -= dt;
+        }
+
         // energy and food manegment
         f.energy -= f.burn * dt;
         if (!f.dead &&f.energy <= 0) {
@@ -109,8 +117,35 @@ export class World{
             f.deathCause = 'Starved';
             console.log(`Fish ${f.id} died: ${f.deathCause}`)
         }
+
+        // Mate Seeking/ Prowl Mode 
+        let mate : Fish | null = null;
+        let mateDistance = f.sight;
+
+        if(this.isReadyToBreed(f)) {
+            for(const other of this.fish) {
+                if (other === f || !this.isReadyToBreed(other)) continue;
+                const dx = other.x - f.x;
+                const dy = other.y - f.y;
+                const d = Math.hypot(dx, dy);
+                if (d < mateDistance) {
+                    mateDistance = d;
+                    mate = other;
+                }
+            }
+        }
+
+        // Breeding Logic and function (The breeding checklist)
+        if (mate 
+            && this.isReadyToBreed(f)
+            && this.isReadyToBreed(mate)
+            && mateDistance < CONFIG.freakRadar
+            && this.fish.length + this.births.length < CONFIG.maxFish) {
+                this.breed(f, mate);
+            }
     }
 
+    // Food spawning loop, spawns pellets at a constant rate up to the maximum allowed
     private spawnFood(dt: number) {
         this.foodTimer += dt;
         const interval = 1 / CONFIG.foodPerSecond;
@@ -123,5 +158,38 @@ export class World{
             }
         }
     }
+
+    // Parent fish breeding logic
+    private breed(a: Fish, b: Fish) {
+        a.energy -= CONFIG.breedCost;
+        b.energy -= CONFIG.breedCost;
+        a.breedCooldown = CONFIG.breedCooldown;
+        b.breedCooldown = CONFIG.breedCooldown;
+        const mx = (a.x + b.x) /2;
+        const my = (a.y + b.y) /2;
+        const angle = this.rng.range(0, Math.PI * 2);
+        const baby = new Fish(
+            this.nextId++,
+            mx,
+            my,
+            angle,
+            this.rng.range(CONFIG.minLifeSpan, CONFIG.maxLifeSpan),
+            mutateGenome(geneCrossover(a.genome, b.genome, this.rng), this.rng)
+        );
+        baby.energy = 2 * CONFIG.breedCost;
+        baby.generation = Math.max(a.generation, b.generation) + 1;
+        this.births.push(baby);
+        console.log(`Fish ${baby.id} born, gen ${baby.generation}`);
+        
+
+    }
+
+    private isReadyToBreed(f: Fish): boolean {
+        return !f.dead
+        && f.age >= CONFIG.adultAge
+        && f.energy >= CONFIG.breedEnergy
+        && f.breedCooldown <= 0;
+    }
+
 
 }

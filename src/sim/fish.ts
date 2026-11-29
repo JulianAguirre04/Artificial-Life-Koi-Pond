@@ -10,6 +10,7 @@ export class Fish {
     wanderAngle: number;
     energy: number;
     age: number;
+    breedCooldown: number = 0;
     lifeSpan: number;
     dead: boolean = false;
     deathCause: 'Starved' | 'Old Age' | null = null;
@@ -19,6 +20,7 @@ export class Fish {
     sight: number;
     burn: number;
     hue: number;
+    generation: number = 0;
     
 
     constructor(id: number, x: number, y: number, angle: number,  lifeSpan: number, genome: Genome) { 
@@ -34,8 +36,8 @@ export class Fish {
         this.vx = Math.cos(angle) * this.maxSpeed * 0.5;
         this.vy = Math.sin(angle) * this.maxSpeed * 0.5;
         this.wanderAngle = angle;
-        this.energy = CONFIG.startingEnergy;
         this.age = 0;
+        this.energy = CONFIG.startingEnergy;
         this.lifeSpan = lifeSpan;
     }
 }
