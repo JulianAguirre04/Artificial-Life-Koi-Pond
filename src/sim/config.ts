@@ -25,8 +25,8 @@ export const CONFIG = {
     eatRadius: 12, // how close a fish has to be to eat food
 
 // Life Span parameters
-    minLifeSpan: 60,
-    maxLifeSpan: 90,
+    minLifeSpan: 150,
+    maxLifeSpan: 240,
 
 // Genome parameters
     speedMin: 50,
