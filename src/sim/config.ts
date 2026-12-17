@@ -25,6 +25,8 @@ export const CONFIG = {
     eatRadius: 12, // how close a fish has to be to eat food
 
 // Life Span parameters
+// 150-240 gives each fish enough adult life to breed several times.
+// At 60-90 the population died out around gen 5.
     minLifeSpan: 150,
     maxLifeSpan: 240,
 
