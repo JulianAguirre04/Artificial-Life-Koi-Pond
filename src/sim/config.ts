@@ -50,5 +50,5 @@ export const CONFIG = {
     breedCost: 30, // energy cost of breeding, shit ain't cheap
     breedCooldown: 10, 
     freakRadar: 20, // how close two fish must be to mate ;)
-    maxFish: 80, 
+    maxFish: 80,
 };

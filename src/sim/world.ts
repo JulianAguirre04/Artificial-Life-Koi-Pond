@@ -12,6 +12,10 @@ export class World{
     nextId = 1;
     foodTimer = 0;
     births: Fish[] = [];
+    starvedCounter = 0;
+    oldAgeCounter = 0;
+    worldCounter = 0;
+    birthCounter = 0;
 
 
     constructor(seed: number) {
@@ -33,6 +37,7 @@ export class World{
         this.fish = this.fish.filter(f => !f.dead);
         this.fish.push(...this.births);
         this.births = [];
+        this.stats(dt);
     }
 
     private updateFish(f: Fish, dt: number) {
@@ -102,7 +107,9 @@ export class World{
         if (!f.dead && f.age >= f.lifeSpan) {
             f.dead = true;
             f.deathCause = 'Old Age';
+            this.fish.filter(f => !f.dead) 
             console.log(`Fish ${f.id} died: ${f.deathCause}`)
+            this.oldAgeCounter += 1;
         }
 
         // Breeding Cooldown
@@ -115,7 +122,9 @@ export class World{
         if (!f.dead &&f.energy <= 0) {
             f.dead = true;
             f.deathCause = 'Starved';
+            this.fish.filter(f => !f.dead)
             console.log(`Fish ${f.id} died: ${f.deathCause}`)
+            this.starvedCounter += 1;
         }
 
         // Mate Seeking/ Prowl Mode 
@@ -179,6 +188,7 @@ export class World{
         baby.energy = 2 * CONFIG.breedCost;
         baby.generation = Math.max(a.generation, b.generation) + 1;
         this.births.push(baby);
+        this.birthCounter += 1;
         console.log(`Fish ${baby.id} born, gen ${baby.generation}`);
         
 
@@ -191,5 +201,17 @@ export class World{
         && f.breedCooldown <= 0;
     }
 
+    private stats (dt: number) {
+        this.worldCounter += dt;
+        const worldInterval = 10
+        while (this.worldCounter >= worldInterval) {
+            this.worldCounter -= worldInterval;
+            console.log(`Tick ${this.tick}: Fish: ${this.fish.length}, Births: ${this.birthCounter}, Deaths: ${this.starvedCounter + this.oldAgeCounter} (starved ${this.starvedCounter}, old age ${this.oldAgeCounter})`);
+            this.birthCounter = 0;
+            this.starvedCounter = 0;
+            this.oldAgeCounter = 0;
+       
+    }
 
+    }
 }
