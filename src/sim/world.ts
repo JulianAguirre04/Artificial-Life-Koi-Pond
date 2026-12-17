@@ -1,10 +1,10 @@
-import {CONFIG} from './config';
-import {Fish} from './fish';
-import {Rng} from './rng';
-import {Food} from './food';
-import {geneCrossover, mutateGenome, randomGenome} from './genome';
+import { CONFIG } from './config';
+import { Fish } from './fish';
+import { Rng } from './rng';
+import { Food } from './food';
+import { geneCrossover, mutateGenome, randomGenome } from './genome';
 
-export class World{
+export class World {
     fish: Fish[] = [];
     food: Food[] = [];
     rng: Rng;
@@ -28,7 +28,7 @@ export class World{
             this.fish.push(new Fish(this.nextId++, x, y, angle, lifespan, randomGenome(this.rng)));
         }
     }
-    
+
     step(dt: number) {
         this.spawnFood(dt);
         for (const f of this.fish) this.updateFish(f, dt);
@@ -41,7 +41,7 @@ export class World{
     }
 
     private updateFish(f: Fish, dt: number) {
-        const { wallMargin, tankWidth, tankHeight} = CONFIG;
+        const { wallMargin, tankWidth, tankHeight } = CONFIG;
 
 
         // Wander: nudge the heading of the fish it wants a little random
@@ -55,9 +55,9 @@ export class World{
         let nearestDist = f.sight;
 
         for (const p of this.food) {
-           const dx = p.x - f.x;
+            const dx = p.x - f.x;
             const dy = p.y - f.y;
-            const d =  Math.hypot(dx, dy);
+            const d = Math.hypot(dx, dy);
             if (d < nearestDist) {
                 desiredX = (dx / d) * f.maxSpeed;
                 desiredY = (dy / d) * f.maxSpeed;
@@ -83,20 +83,20 @@ export class World{
             sx = (sx / len) * maxChange;
             sy = (sy / len) * maxChange;
 
-    }
+        }
         f.vx += sx;
         f.vy += sy;
- 
+
         // Move, and never leave the tank.
         f.x = Math.min(Math.max(f.x + f.vx * dt, 0), tankWidth);
         f.y = Math.min(Math.max(f.y + f.vy * dt, 0), tankHeight);
 
         // Pellet consumption
-        if (nearest && !nearest.eaten){
+        if (nearest && !nearest.eaten) {
             const dx = nearest.x - f.x;
             const dy = nearest.y - f.y;
             const d = Math.hypot(dx, dy);
-            if (d < CONFIG.eatRadius){
+            if (d < CONFIG.eatRadius) {
                 nearest.eaten = true;
                 f.energy = Math.min(f.energy + nearest.energy, CONFIG.maxEnergy);
             }
@@ -107,8 +107,7 @@ export class World{
         if (!f.dead && f.age >= f.lifeSpan) {
             f.dead = true;
             f.deathCause = 'Old Age';
-            this.fish.filter(f => !f.dead) 
-            console.log(`Fish ${f.id} died: ${f.deathCause}`)
+            // console.log(`Fish ${f.id} died: ${f.deathCause}`)
             this.oldAgeCounter += 1;
         }
 
@@ -119,20 +118,19 @@ export class World{
 
         // energy and food manegment
         f.energy -= f.burn * dt;
-        if (!f.dead &&f.energy <= 0) {
+        if (!f.dead && f.energy <= 0) {
             f.dead = true;
             f.deathCause = 'Starved';
-            this.fish.filter(f => !f.dead)
-            console.log(`Fish ${f.id} died: ${f.deathCause}`)
+            // console.log(`Fish ${f.id} died: ${f.deathCause}`)
             this.starvedCounter += 1;
         }
 
         // Mate Seeking/ Prowl Mode 
-        let mate : Fish | null = null;
+        let mate: Fish | null = null;
         let mateDistance = f.sight;
 
-        if(this.isReadyToBreed(f)) {
-            for(const other of this.fish) {
+        if (this.isReadyToBreed(f)) {
+            for (const other of this.fish) {
                 if (other === f || !this.isReadyToBreed(other)) continue;
                 const dx = other.x - f.x;
                 const dy = other.y - f.y;
@@ -145,13 +143,13 @@ export class World{
         }
 
         // Breeding Logic and function (The breeding checklist)
-        if (mate 
+        if (mate
             && this.isReadyToBreed(f)
             && this.isReadyToBreed(mate)
             && mateDistance < CONFIG.freakRadar
             && this.fish.length + this.births.length < CONFIG.maxFish) {
-                this.breed(f, mate);
-            }
+            this.breed(f, mate);
+        }
     }
 
     // Food spawning loop, spawns pellets at a constant rate up to the maximum allowed
@@ -174,8 +172,8 @@ export class World{
         b.energy -= CONFIG.breedCost;
         a.breedCooldown = CONFIG.breedCooldown;
         b.breedCooldown = CONFIG.breedCooldown;
-        const mx = (a.x + b.x) /2;
-        const my = (a.y + b.y) /2;
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
         const angle = this.rng.range(0, Math.PI * 2);
         const baby = new Fish(
             this.nextId++,
@@ -189,29 +187,34 @@ export class World{
         baby.generation = Math.max(a.generation, b.generation) + 1;
         this.births.push(baby);
         this.birthCounter += 1;
-        console.log(`Fish ${baby.id} born, gen ${baby.generation}`);
-        
+        // console.log(`Fish ${baby.id} born, gen ${baby.generation}`);
+
 
     }
 
     private isReadyToBreed(f: Fish): boolean {
         return !f.dead
-        && f.age >= CONFIG.adultAge
-        && f.energy >= CONFIG.breedEnergy
-        && f.breedCooldown <= 0;
+            && f.age >= CONFIG.adultAge
+            && f.energy >= CONFIG.breedEnergy
+            && f.breedCooldown <= 0;
     }
 
-    private stats (dt: number) {
+    private stats(dt: number) {
         this.worldCounter += dt;
-        const worldInterval = 10
-        while (this.worldCounter >= worldInterval) {
-            this.worldCounter -= worldInterval;
-            console.log(`Tick ${this.tick}: Fish: ${this.fish.length}, Births: ${this.birthCounter}, Deaths: ${this.starvedCounter + this.oldAgeCounter} (starved ${this.starvedCounter}, old age ${this.oldAgeCounter})`);
+        while (this.worldCounter >= CONFIG.reportInterval) {
+            this.worldCounter -= CONFIG.reportInterval;
+            let gen = 0
+            for (const f of this.fish) {
+                if (f.generation > gen) {
+                    gen = f.generation;
+                }
+            }
+            console.log(`Tick ${this.tick}: Gen: ${gen}, Fish: ${this.fish.length}, Births: ${this.birthCounter}, Deaths: ${this.starvedCounter + this.oldAgeCounter} (starved ${this.starvedCounter}, old age ${this.oldAgeCounter})`);
             this.birthCounter = 0;
             this.starvedCounter = 0;
             this.oldAgeCounter = 0;
-       
-    }
+
+        }
 
     }
 }

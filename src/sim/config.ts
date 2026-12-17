@@ -51,4 +51,6 @@ export const CONFIG = {
     breedCooldown: 10, 
     freakRadar: 20, // how close two fish must be to mate ;)
     maxFish: 80,
+// Reporting parameters
+    reportInterval: 10, // how often to report stats in seconds
 };
